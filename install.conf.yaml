@@ -95,3 +95,8 @@
         # Tools like Orca write hooks into the live file, so it can't be a symlink; tracked keys win, the rest is kept.
         [ -s "$live" ] || echo '{}' > "$live"
         jq -s '.[0] * .[1]' "$live" claude/settings.json > "$live.tmp" && mv "$live.tmp" "$live"
+    - description: Keep Mac awake on AC power for SSH
+      command: macos/ac-nosleep/setup
+      stdin: true
+      stdout: true
+      stderr: true

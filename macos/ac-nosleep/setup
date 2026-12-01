@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Keep a Mac laptop awake on AC power (lid closed included) so it stays
+# reachable over SSH; let it sleep normally on battery.
+#
+# Installs root-owned copies (not symlinks): launchd runs the script as root,
+# so it must not be writable by a regular user.
+set -euo pipefail
+
+[ "$(uname -s)" = Darwin ] || { echo "ac-nosleep: not macOS, skipping"; exit 0; }
+pmset -g batt | grep -q InternalBattery || { echo "ac-nosleep: no battery, skipping"; exit 0; }
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LABEL=local.ac-nosleep
+SCRIPT_DST=/usr/local/bin/ac-nosleep.sh
+PLIST_DST=/Library/LaunchDaemons/$LABEL.plist
+
+changed=0
+if ! cmp -s "$DIR/ac-nosleep.sh" "$SCRIPT_DST"; then
+  sudo install -d -o root -g wheel -m 755 /usr/local/bin
+  sudo install -o root -g wheel -m 755 "$DIR/ac-nosleep.sh" "$SCRIPT_DST"
+  changed=1
+fi
+if ! cmp -s "$DIR/$LABEL.plist" "$PLIST_DST"; then
+  sudo install -o root -g wheel -m 644 "$DIR/$LABEL.plist" "$PLIST_DST"
+  changed=1
+fi
+
+if [ "$changed" = 1 ] || ! launchctl print "system/$LABEL" >/dev/null 2>&1; then
+  sudo launchctl bootout "system/$LABEL" 2>/dev/null || true
+  sudo launchctl bootstrap system "$PLIST_DST"
+fi
+
+# Supporting power settings on AC: wake for network, keep TCP/SSH alive.
+want="womp=1 tcpkeepalive=1 ttyskeepawake=1"
+for kv in $want; do
+  k=${kv%=*} v=${kv#*=}
+  cur=$(pmset -g custom | awk -v k="$k" '/^AC Power/{ac=1} /^Battery Power/{ac=0} ac && $1==k {print $2}')
+  [ "$cur" = "$v" ] || sudo pmset -c "$k" "$v"
+done
+
+# Remote Login (sshd)
+if ! launchctl print-disabled system | grep -q '"com.openssh.sshd" => enabled'; then
+  sudo systemsetup -f -setremotelogin on
+fi
+
+echo "ac-nosleep: ok"
