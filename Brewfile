@@ -28,7 +28,7 @@ brew "uv"
 cask "claude-code@latest"
 cask "font-jetbrains-mono-nerd-font"
 cask "logi-options+"
-cask "rex-app", pin: true
+cask "rex-app"
 cask "session-manager-plugin"
 cask "temurin"
 cask "whatcable"
