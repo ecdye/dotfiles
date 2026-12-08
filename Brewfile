@@ -1,6 +1,3 @@
-# Taps
-tap "stablyai/orca"
-
 # Formula
 brew "awscli"
 brew "bash"
@@ -15,10 +12,12 @@ brew "gnupg"
 brew "grep"
 brew "imagemagick"
 brew "jq"
+brew "libpq"
 brew "neovim"
 brew "pinentry-mac"
 brew "pulumi"
 brew "python"
+brew "redis"
 brew "ripgrep"
 brew "tmux"
 brew "tree-sitter"
@@ -26,10 +25,10 @@ brew "tree-sitter-cli"
 brew "uv"
 
 # Casks
-cask "brave-browser"
 cask "claude-code@latest"
 cask "font-jetbrains-mono-nerd-font"
 cask "logi-options+"
-cask "stablyai/orca/orca", trusted: true
+cask "rex-app", pin: true
+cask "session-manager-plugin"
 cask "temurin"
 cask "whatcable"
