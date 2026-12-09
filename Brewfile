@@ -26,6 +26,7 @@ brew "uv"
 
 # Casks
 cask "claude-code@latest"
+cask "docker-desktop"
 cask "font-jetbrains-mono-nerd-font"
 cask "logi-options+"
 cask "rex-app"

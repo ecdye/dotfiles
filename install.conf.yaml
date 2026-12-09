@@ -62,7 +62,7 @@
         [ -d ~/.nvm/.git ] && exit 0
         # Homebrew's nvm leaves symlinks here that block the installer's git checkout.
         [ ! -L ~/.nvm/nvm.sh ] || rm -f ~/.nvm/nvm.sh ~/.nvm/nvm-exec
-        curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | PROFILE=/dev/null bash
+        curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | PROFILE=/dev/null bash
       stdout: true
       stderr: true
     - description: Register Homebrew bash as login shell

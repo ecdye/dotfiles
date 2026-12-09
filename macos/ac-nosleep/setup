@@ -38,9 +38,4 @@ for kv in $want; do
   [ "$cur" = "$v" ] || sudo pmset -c "$k" "$v"
 done
 
-# Remote Login (sshd)
-if ! launchctl print-disabled system | grep -q '"com.openssh.sshd" => enabled'; then
-  sudo systemsetup -f -setremotelogin on
-fi
-
 echo "ac-nosleep: ok"
